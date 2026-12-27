@@ -32,15 +32,15 @@ export default function ShipmentDetails({ shipment }) {
       className="space-y-8 pb-12"
     >
       {/* Header Info */}
-      <div className="glass-panel p-8 rounded-3xl flex justify-between items-center relative overflow-hidden">
+      <div className="glass-panel p-4 sm:p-8 rounded-3xl flex flex-wrap gap-4 justify-between items-center relative overflow-hidden">
         <div className="relative z-10">
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 rounded-lg bg-primary/20 text-primary">
               <Box size={24} />
             </div>
-            <h2 className="text-3xl font-bold">{shipment.id} Details</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold">{shipment.id} Details</h2>
           </div>
-          <p className="text-textMuted flex items-center gap-2">
+          <p className="text-textMuted flex flex-wrap items-center gap-2">
             <span className="font-bold text-white">{shipment.type}</span> • {shipment.origin} to {shipment.destination}
           </p>
         </div>
@@ -59,9 +59,9 @@ export default function ShipmentDetails({ shipment }) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 xl:gap-8">
         {/* 3D Digital Twin View */}
-        <div className="lg:col-span-2 glass-panel rounded-3xl h-[500px] relative overflow-hidden flex flex-col">
+        <div className="xl:col-span-2 glass-panel rounded-3xl h-[360px] sm:h-[500px] relative overflow-hidden flex flex-col">
           <div className="p-6 border-b border-white/5 flex justify-between items-center bg-white/5 backdrop-blur-sm">
             <div>
               <h3 className="text-sm font-bold uppercase tracking-wider">3D Digital Twin</h3>
@@ -73,7 +73,7 @@ export default function ShipmentDetails({ shipment }) {
                </button>
             </div>
           </div>
-          <div className="flex-1 bg-black/20">
+          <div className="flex-1 min-h-0 bg-black/20">
             <DigitalTwin isAnomalous={isAnomalous} quadrant={shipment.anomalousQuadrant} label={anomalyLabel} />
           </div>
           
@@ -82,7 +82,7 @@ export default function ShipmentDetails({ shipment }) {
             <motion.div 
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="absolute top-24 right-6 glass-panel p-4 rounded-xl border-danger/30 bg-danger/5 backdrop-blur-md z-20"
+              className="absolute top-24 right-3 sm:right-6 max-w-[60%] glass-panel p-4 rounded-xl border-danger/30 bg-danger/5 backdrop-blur-md z-20"
             >
               <div className="flex items-center gap-2 text-danger mb-1">
                 <Crosshair size={16} />
@@ -114,14 +114,14 @@ export default function ShipmentDetails({ shipment }) {
       </div>
 
       {/* Live Telemetry Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 xl:gap-6">
         {[
           { label: 'Temperature', value: `${telemetry.temperature}°C`, icon: Thermometer, color: telemetry.temperature > 30 ? 'text-warning' : 'text-primary' },
           { label: 'Vibration Impact', value: `${telemetry.vibration}G`, icon: Activity, color: telemetry.vibration > 5 ? 'text-danger' : 'text-primary' },
           { label: 'Acoustic Sensor', value: '42 dB', icon: Mic2, color: 'text-primary' },
           { label: 'Connectivity', value: `${telemetry.connectivity}%`, icon: Wifi, color: 'text-success' },
         ].map((sensor, i) => (
-          <div key={i} className="glass-panel p-6 rounded-2xl flex flex-col items-center text-center group hover:bg-white/5 transition-colors">
+          <div key={i} className="glass-panel p-4 xl:p-6 rounded-2xl flex flex-col items-center text-center group hover:bg-white/5 transition-colors">
             <div className={`p-4 rounded-2xl bg-white/5 ${sensor.color} mb-4 group-hover:scale-110 transition-transform`}>
               <sensor.icon size={24} />
             </div>

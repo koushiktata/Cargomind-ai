@@ -56,9 +56,9 @@ export default function Dashboard({ onSelectShipment, shipments, onAddShipment }
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="space-y-8 pb-12">
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 xl:gap-6">
         {cards.map((card) => (
-          <div key={card.label} className="glass-panel p-6 rounded-2xl">
+          <div key={card.label} className="glass-panel p-4 xl:p-6 rounded-2xl">
             <div className="flex justify-between items-start mb-4">
               <div>
                 <p className="text-textMuted text-xs font-semibold uppercase tracking-wider mb-1">{card.label}</p>
@@ -71,8 +71,8 @@ export default function Dashboard({ onSelectShipment, shipments, onAddShipment }
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 glass-panel p-6 rounded-3xl h-[450px] flex flex-col">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 xl:gap-8">
+        <div className="xl:col-span-2 glass-panel p-4 sm:p-6 rounded-3xl h-[340px] sm:h-[450px] flex flex-col">
           <h3 className="text-lg font-bold mb-6">Inspections by result, last 14 days (UTC)</h3>
           {stats && stats.inspections_run === 0 ? (
             <p className="text-sm text-textMuted m-auto text-center">No inspections yet. Add a shipment, then compare two seal photos on the AI Investigation page.</p>
@@ -94,7 +94,7 @@ export default function Dashboard({ onSelectShipment, shipments, onAddShipment }
           )}
         </div>
 
-        <div className="glass-panel p-6 rounded-3xl space-y-4">
+        <div className="glass-panel p-4 sm:p-6 rounded-3xl space-y-4">
           <h3 className="text-lg font-bold flex items-center gap-2"><Box size={20} className="text-primary" />Shipments</h3>
           {onAddShipment && <AddShipment onAdd={onAddShipment} />}
           {saved.map((s) => {
