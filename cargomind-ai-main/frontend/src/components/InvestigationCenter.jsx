@@ -4,7 +4,7 @@ import { downloadDossier } from '../dossier';
 import { aiService } from '../services/api';
 import { ShieldAlert, Eye, FileText, Link, CheckCircle2 } from 'lucide-react';
 
-export default function InvestigationCenter({ shipment }) {
+export default function InvestigationCenter({ shipment, canEdit }) {
   const exportDossier = async () => {
     try {
       downloadDossier(shipment, await aiService.getSealInspection(shipment.id), false);
@@ -34,7 +34,7 @@ export default function InvestigationCenter({ shipment }) {
         )}
       </div>
 
-      <SealInspection key={shipment.id} trackingNumber={shipment.id} />
+      <SealInspection key={shipment.id} trackingNumber={shipment.id} canEdit={canEdit} />
 
       {shipment.forensicFindings && (
         <>

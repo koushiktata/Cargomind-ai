@@ -22,12 +22,27 @@ PASSWORD = "test-password-123"
 
 @pytest.fixture(scope="session")
 def client():
-    asyncio.run(create_user.create("tester", PASSWORD))
+    for name, role in (("tester", "admin"), ("inspector", "inspector"), ("viewer", "viewer")):
+        asyncio.run(create_user.save(name, role, lambda: PASSWORD))
     with TestClient(main.app) as test_client:
         yield test_client
 
 
+def sign_in(client, username, password=PASSWORD):
+    response = client.post("/api/v1/auth/login", json={"username": username, "password": password})
+    return {"Authorization": f"Bearer {response.json()['token']}"}
+
+
 @pytest.fixture(scope="session")
 def auth(client):
-    response = client.post("/api/v1/auth/login", json={"username": "tester", "password": PASSWORD})
-    return {"Authorization": f"Bearer {response.json()['token']}"}
+    return sign_in(client, "tester")
+
+
+@pytest.fixture(scope="session")
+def inspector(client):
+    return sign_in(client, "inspector")
+
+
+@pytest.fixture(scope="session")
+def viewer(client):
+    return sign_in(client, "viewer")

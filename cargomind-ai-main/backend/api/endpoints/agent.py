@@ -3,13 +3,18 @@ import logging
 from typing import Optional
 
 import anthropic
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from core.security import require_user
+from models.user import User
 from services import investigator
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
+# Which user started each conversation. Held in memory: after a restart, chats start fresh
+_owners: dict[str, int] = {}
 
 
 class ChatRequest(BaseModel):
@@ -23,9 +28,11 @@ class ChatResponse(BaseModel):
 
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat(request: ChatRequest):
+async def chat(request: ChatRequest, user: User = Depends(require_user)):
+    # Never continue someone else's conversation
+    own = request.session_id if _owners.get(request.session_id) == user.id else None
     try:
-        reply, session_id = await investigator.ask(request.message, request.session_id)
+        reply, session_id = await investigator.ask(request.message, own)
     except investigator.AgentNotConfigured as e:
         raise HTTPException(status_code=503, detail=str(e))
     except asyncio.TimeoutError:
@@ -37,4 +44,5 @@ async def chat(request: ChatRequest):
     except anthropic.APIError as e:
         logger.warning("Agent request failed: %s", e)
         raise HTTPException(status_code=502, detail="The AI service returned an error. Try again.")
+    _owners[session_id] = user.id
     return ChatResponse(reply=reply, session_id=session_id)

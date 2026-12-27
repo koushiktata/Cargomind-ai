@@ -33,7 +33,26 @@ const authFetch = async (path, options = {}) => {
   return res;
 };
 
+const call = async (path, method, body) => {
+  const res = await authFetch(path, {
+    method,
+    headers: body && { 'Content-Type': 'application/json' },
+    body: body && JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    throw new Error(typeof error.detail === 'string' ? error.detail : 'Check the values and try again.');
+  }
+  return res.status === 204 ? null : res.json();
+};
+
 export const aiService = {
+  getMe: () => call('/auth/me', 'GET'),
+  listUsers: () => call('/users/', 'GET'),
+  createUser: (user) => call('/users/', 'POST', user),
+  changeRole: (username, role) => call(`/users/${encodeURIComponent(username)}`, 'PATCH', { role }),
+  deleteUser: (username) => call(`/users/${encodeURIComponent(username)}`, 'DELETE'),
+
   getInvestigationReport: async (trackingNumber) => {
     const res = await authFetch(`/ai/investigation/${trackingNumber}`);
     if (!res.ok) throw new Error("Failed to fetch investigation report");

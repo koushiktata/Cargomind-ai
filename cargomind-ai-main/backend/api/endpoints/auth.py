@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
 from core.database import get_db
-from core.security import create_token, hash_password, verify_password
+from core.security import create_token, hash_password, require_user, verify_password
 from models.user import User
 
 router = APIRouter()
@@ -28,6 +28,12 @@ class LoginRequest(BaseModel):
 class LoginResponse(BaseModel):
     token: str
     username: str
+    role: str
+
+
+class Me(BaseModel):
+    username: str
+    role: str
 
 
 @router.post("/login", response_model=LoginResponse)
@@ -45,4 +51,9 @@ async def login(request: LoginRequest, db: AsyncSession = Depends(get_db)):
         raise HTTPException(status_code=401, detail="Wrong username or password.")
 
     _failures.pop(username, None)
-    return LoginResponse(token=create_token(username), username=username)
+    return LoginResponse(token=create_token(user), username=username, role=user.role)
+
+
+@router.get("/me", response_model=Me)
+async def me(user: User = Depends(require_user)):
+    return Me(username=user.username, role=user.role)

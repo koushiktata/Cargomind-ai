@@ -1,33 +1,48 @@
-"""Creates a sign-in account: python create_user.py <username>"""
+"""
+Creates a sign-in account, or changes the role of an existing one:
+    python create_user.py <username> --role admin|inspector|viewer
+Use this to make the first admin; after that, admins manage users in the app.
+"""
+import argparse
 import asyncio
 import getpass
 import sys
 
 from sqlalchemy.future import select
 
-from core.database import AsyncSessionLocal, Base, engine
+from core.database import AsyncSessionLocal, engine
+from core.schema import prepare_database
 from core.security import MIN_PASSWORD_LENGTH, hash_password
-from models.user import User
+from models.user import ROLES, User
 
 
-async def create(username: str, password: str):
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all, tables=[User.__table__])
+async def save(username: str, role: str, ask_password):
+    await prepare_database()
     async with AsyncSessionLocal() as db:
-        if (await db.execute(select(User).where(User.username == username))).scalars().first():
-            sys.exit(f"User '{username}' already exists.")
-        db.add(User(username=username, password_hash=hash_password(password)))
+        user = (await db.execute(select(User).where(User.username == username))).scalars().first()
+        if user:
+            user.role = role
+            message = f"'{username}' is now {role}."
+        else:
+            db.add(User(username=username, password_hash=hash_password(ask_password()), role=role))
+            message = f"Created {role} '{username}'."
         await db.commit()
     await engine.dispose()
-    print(f"Created user '{username}'.")
+    print(message)
 
 
-if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("Usage: python create_user.py <username>")
+def _ask_password() -> str:
     first = getpass.getpass(f"Password (at least {MIN_PASSWORD_LENGTH} characters): ")
     if len(first) < MIN_PASSWORD_LENGTH:
         sys.exit("Password is too short.")
     if getpass.getpass("Repeat password: ") != first:
         sys.exit("Passwords don't match.")
-    asyncio.run(create(sys.argv[1].strip().lower(), first))
+    return first
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Create a user or change a role.")
+    parser.add_argument("username")
+    parser.add_argument("--role", choices=ROLES, required=True)
+    args = parser.parse_args()
+    asyncio.run(save(args.username.strip().lower(), args.role, _ask_password))

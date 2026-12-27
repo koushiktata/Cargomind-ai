@@ -96,7 +96,7 @@ export default function Dashboard({ onSelectShipment, shipments, onAddShipment }
 
         <div className="glass-panel p-6 rounded-3xl space-y-4">
           <h3 className="text-lg font-bold flex items-center gap-2"><Box size={20} className="text-primary" />Shipments</h3>
-          <AddShipment onAdd={onAddShipment} />
+          {onAddShipment && <AddShipment onAdd={onAddShipment} />}
           {saved.map((s) => {
             const risk = stats?.latest_risk[s.id];
             return (

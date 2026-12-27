@@ -7,8 +7,13 @@ import secrets
 import time
 
 import jwt
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
+
+from core.database import get_db
+from models.user import User
 
 logger = logging.getLogger(__name__)
 
@@ -36,21 +41,49 @@ def verify_password(password: str, stored: str) -> bool:
     return hmac.compare_digest(_scrypt(password, bytes.fromhex(salt)).hex(), expected)
 
 
-def create_token(username: str) -> str:
-    payload = {"sub": username, "exp": int(time.time()) + TOKEN_LIFETIME_SECONDS}
+def _password_mark(user: User) -> str:
+    # Ties a token to this password, so a reset or re-created account ends old sign-ins
+    return user.password_hash[:16]
+
+
+def create_token(user: User) -> str:
+    payload = {"sub": user.username, "pw": _password_mark(user), "exp": int(time.time()) + TOKEN_LIFETIME_SECONDS}
     return jwt.encode(payload, SECRET_KEY, algorithm="HS256")
 
 
 _bearer = HTTPBearer(auto_error=False)
 
 
-def require_user(credentials: HTTPAuthorizationCredentials = Depends(_bearer)) -> str:
+async def require_user(
+    credentials: HTTPAuthorizationCredentials = Depends(_bearer),
+    db: AsyncSession = Depends(get_db),
+) -> User:
+    """The signed-in user, read from the database so role changes apply at once."""
     if credentials:
         try:
-            return jwt.decode(
+            claims = jwt.decode(
                 credentials.credentials, SECRET_KEY, algorithms=["HS256"],
-                options={"require": ["exp", "sub"]},
-            )["sub"]
+                options={"require": ["exp", "sub", "pw"]},
+            )
         except jwt.InvalidTokenError:
-            pass
+            claims = None
+        if claims:
+            user = (await db.execute(select(User).where(User.username == claims["sub"]))).scalars().first()
+            if user and claims["pw"] == _password_mark(user):
+                return user
     raise HTTPException(status_code=401, detail="Please sign in.")
+
+
+def require_role(*roles: str):
+    def check(user: User = Depends(require_user)) -> User:
+        if user.role not in roles:
+            raise HTTPException(status_code=403, detail="Your role does not allow this.")
+        return user
+    return check
+
+
+def require_role_to_change(request: Request, user: User = Depends(require_user)) -> User:
+    """Anyone signed in may read; only admins and inspectors may change things."""
+    if request.method not in ("GET", "HEAD") and user.role not in ("admin", "inspector"):
+        raise HTTPException(status_code=403, detail="Your role does not allow this.")
+    return user
