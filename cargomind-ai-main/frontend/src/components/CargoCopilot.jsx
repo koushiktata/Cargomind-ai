@@ -1,11 +1,12 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageSquare, X, Send, Bot, User, Sparkles } from 'lucide-react';
+import { X, Send, Bot, User, Sparkles } from 'lucide-react';
+import { aiService } from '../services/api';
 
 export default function CargoCopilot() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
-    { role: 'assistant', content: 'Hello. I am the CargoMind AI Agent. Ask me to query the PostgreSQL database or explain any forensic anomaly across the global fleet.' }
+    { role: 'assistant', content: 'Hello. I am the CargoMind investigator. Ask me about your saved shipments and their seal inspections.' }
   ]);
   const [input, setInput] = useState('');
   const messagesEndRef = useRef(null);
@@ -18,29 +19,27 @@ export default function CargoCopilot() {
     scrollToBottom();
   }, [messages, isOpen]);
 
-  const handleSend = (e) => {
-    e.preventDefault();
-    if (!input.trim()) return;
+  const sessionRef = useRef(null);
+  const [busy, setBusy] = useState(false);
 
+  const handleSend = async (e) => {
+    e.preventDefault();
     const userMsg = input.trim();
+    if (!userMsg || busy) return;
+
     setMessages(prev => [...prev, { role: 'user', content: userMsg }]);
     setInput('');
-
-    // Simulate AI thinking and responding
-    setTimeout(() => {
-      let aiResponse = "I have queried the database. There are no notable anomalies matching your criteria.";
-      
-      const lowerInput = userMsg.toLowerCase();
-      if (lowerInput.includes('shp-8924') || lowerInput.includes('8924') || lowerInput.includes('trust')) {
-        aiResponse = "I analyzed the forensic report for SHP-8924. The Trust Score dropped to 42.5 because the Isolation Forest ML model detected a 4.2G vibration spike, and the CV engine confirmed a 31.8% pixel deviation on the destination seal, confirming tampering.";
-      } else if (lowerInput.includes('invoice') || lowerInput.includes('fraud')) {
-        aiResponse = "Running NLP pipeline query... I found 1 high-risk invoice today. SHP-8924's commercial invoice requested 1,400 units, but the customs declaration only listed 1,200 units. The Zero-Shot transformer classified this as a 'forged document' with 85% confidence.";
-      } else if (lowerInput.includes('fleet') || lowerInput.includes('status')) {
-        aiResponse = "The global fleet trust index is currently at 96.4%. We are actively tracking 4,208 shipments. 14 exhibit behavioral anomalies, but only 2 require critical review.";
-      }
-
-      setMessages(prev => [...prev, { role: 'assistant', content: aiResponse }]);
-    }, 1200);
+    setBusy(true);
+    let content;
+    try {
+      const data = await aiService.askAgent(userMsg, sessionRef.current);
+      sessionRef.current = data.session_id;
+      content = data.reply;
+    } catch (err) {
+      content = err instanceof TypeError ? 'Cannot reach the backend. Check that it is running.' : err.message;
+    }
+    setMessages(prev => [...prev, { role: 'assistant', content }]);
+    setBusy(false);
   };
 
   return (
@@ -88,11 +87,12 @@ export default function CargoCopilot() {
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 border ${msg.role === 'user' ? 'bg-panelHighlight border-white/10 text-white' : 'bg-primary/20 border-primary/30 text-primary'}`}>
                     {msg.role === 'user' ? <User size={14} /> : <Bot size={14} />}
                   </div>
-                  <div className={`p-3 rounded-xl max-w-[80%] text-sm leading-relaxed ${msg.role === 'user' ? 'bg-primary text-white rounded-tr-none' : 'bg-white/5 text-textMuted border border-white/5 rounded-tl-none'}`}>
+                  <div className={`p-3 rounded-xl max-w-[80%] text-sm leading-relaxed ${msg.role === 'user' ? 'bg-primary text-white rounded-tr-none' : 'bg-white/5 text-textMuted border border-white/5 rounded-tl-none'} whitespace-pre-wrap`}>
                     {msg.content}
                   </div>
                 </motion.div>
               ))}
+              {busy && <p className="text-xs text-textMuted animate-pulse">Investigating...</p>}
               <div ref={messagesEndRef} />
             </div>
 
@@ -103,12 +103,12 @@ export default function CargoCopilot() {
                   type="text" 
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask about anomalies, SHP-8924, etc..." 
+                  placeholder="Ask about your shipments..." 
                   className="w-full bg-black/50 border border-white/10 rounded-xl pl-4 pr-12 py-3 text-sm text-white focus:outline-none focus:border-primary/50 transition-colors placeholder:text-textMuted/50"
                 />
                 <button 
                   type="submit" 
-                  disabled={!input.trim()}
+                  disabled={!input.trim() || busy}
                   className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-primary/20 hover:bg-primary/40 disabled:opacity-50 text-primary rounded-lg transition-colors"
                 >
                   <Send size={16} />

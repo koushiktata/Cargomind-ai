@@ -1,8 +1,8 @@
-import React, { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Box, Html, MeshDistortMaterial, Environment } from '@react-three/drei';
+import { OrbitControls, Html, MeshDistortMaterial, Environment } from '@react-three/drei';
 
-function ShippingContainer({ isAnomalous, vibration }) {
+function ShippingContainer({ isAnomalous, label }) {
   const meshRef = useRef();
   
   // Slowly rotate the container to show off the 3D aspect
@@ -40,8 +40,8 @@ function ShippingContainer({ isAnomalous, vibration }) {
           <sphereGeometry args={[0.3, 32, 32]} />
           <MeshDistortMaterial color="#EF4444" emissive="#EF4444" emissiveIntensity={2} distort={0.5} speed={5} />
           <Html position={[0, 0.5, 0]} center>
-            <div className="bg-danger/20 backdrop-blur-md border border-danger text-white px-2 py-1 rounded text-[10px] font-mono whitespace-nowrap pulse-border">
-              IMPACT DETECTED ({vibration}G)
+            <div className="bg-danger/20 backdrop-blur-md border border-danger text-white px-2 py-1 rounded text-[10px] font-mono uppercase whitespace-nowrap pulse-border">
+              {label}
             </div>
           </Html>
         </mesh>
@@ -50,7 +50,7 @@ function ShippingContainer({ isAnomalous, vibration }) {
   );
 }
 
-export default function DigitalTwin({ isAnomalous = true, vibration }) {
+export default function DigitalTwin({ isAnomalous = true, label }) {
   return (
     <div className="w-full h-64 relative rounded-xl overflow-hidden bg-gradient-to-b from-transparent to-white/5 border border-white/5">
       <div className="absolute top-4 left-4 z-10">
@@ -63,7 +63,7 @@ export default function DigitalTwin({ isAnomalous = true, vibration }) {
         <directionalLight position={[10, 10, 5]} intensity={1} />
         <directionalLight position={[-10, -10, -5]} intensity={0.5} />
         <Environment preset="city" />
-        <ShippingContainer isAnomalous={isAnomalous} vibration={vibration} />
+        <ShippingContainer isAnomalous={isAnomalous} label={label} />
         <OrbitControls enableZoom={false} autoRotate={false} />
       </Canvas>
       

@@ -22,8 +22,8 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[os.getenv("FRONTEND_URL", "http://localhost:5174"), "https://cargomind-ai.vercel.app", "*"], # Restrict in strict production
-    allow_credentials=True,
+    # Comma-separated list of the sites allowed to call this API
+    allow_origins=[o.strip().rstrip("/") for o in os.getenv("FRONTEND_URL", "http://localhost:5173,http://localhost:5174").split(",")],
     allow_methods=["*"],
     allow_headers=["*"],
 )

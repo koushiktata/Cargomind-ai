@@ -1,25 +1,55 @@
-import React, { useState } from 'react';
-import { Box, ShieldAlert, Activity, GitCommit, Search, Menu, Fingerprint, Map, BarChart2 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { Box, ShieldAlert, Activity, Search, LogOut, Fingerprint, Map } from 'lucide-react';
+import { AnimatePresence } from 'framer-motion';
 
 import Dashboard from './components/Dashboard';
 import ShipmentDetails from './components/ShipmentDetails';
 import InvestigationCenter from './components/InvestigationCenter';
 import ReplayTimeline from './components/ReplayTimeline';
-import Analytics from './components/Analytics';
 import CargoCopilot from './components/CargoCopilot';
 import IoTSimulator from './components/IoTSimulator';
 import { MOCK_SHIPMENTS } from './shipmentData';
+import { aiService, signOut } from './services/api';
+
+// A shipment saved in the backend has no sensor data or sample findings
+const fromRecord = (record) => ({
+  id: record.tracking_number,
+  type: record.content_type,
+  origin: record.origin,
+  destination: record.destination,
+  status: 'Registered',
+  isRecord: true,
+});
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedShipment, setSelectedShipment] = useState(MOCK_SHIPMENTS[0]);
 
+  const [records, setRecords] = useState([]);
+  const shipments = [...MOCK_SHIPMENTS, ...records];
+
+  useEffect(() => {
+    // Without a backend the demo shipments still work
+    aiService.listShipments()
+      .then((list) => setRecords(list.map(fromRecord)))
+      .catch(() => {});
+  }, []);
+
+  const addShipment = async (values) => {
+    if (MOCK_SHIPMENTS.some((s) => s.id === values.tracking_number)) {
+      throw new Error('That tracking number belongs to a demo shipment.');
+    }
+    const shipment = fromRecord(await aiService.createShipment(values));
+    setRecords((list) => [...list, shipment]);
+    setSelectedShipment(shipment);
+    setActiveTab('investigation');
+  };
+
   const handleSearch = (e) => {
     if (e.key === 'Enter') {
       const query = searchQuery.toUpperCase();
-      const found = MOCK_SHIPMENTS.find(s => s.id.includes(query));
+      const found = shipments.find(s => s.id === query) || shipments.find(s => s.id.includes(query));
       
       if (found) {
         setSelectedShipment(found);
@@ -33,18 +63,20 @@ export default function App() {
 
   const selectShipment = (shipment) => {
     setSelectedShipment(shipment);
-    setActiveTab('details');
+    // Saved shipments have nothing to show on the sensor page yet
+    setActiveTab(shipment.isRecord ? 'investigation' : 'details');
   };
 
   const renderContent = () => {
     const props = { shipment: selectedShipment, onSelectShipment: selectShipment };
     switch (activeTab) {
-      case 'dashboard': return <Dashboard key="dashboard" {...props} />;
-      case 'details': return <ShipmentDetails key="details" {...props} />;
+      case 'dashboard': return <Dashboard key="dashboard" {...props} shipments={shipments} onAddShipment={addShipment} />;
+      case 'details': return selectedShipment.isRecord
+        ? <p key="details" className="text-textMuted">No sensor data for {selectedShipment.id} yet. Use AI Investigation to inspect its seal.</p>
+        : <ShipmentDetails key={selectedShipment.id} {...props} />;
       case 'investigation': return <InvestigationCenter key="investigation" {...props} />;
       case 'timeline': return <ReplayTimeline key="timeline" {...props} />;
-      case 'analytics': return <Analytics key="analytics" {...props} />;
-      default: return <Dashboard key="dashboard" {...props} />;
+      default: return <Dashboard key="dashboard" {...props} shipments={shipments} onAddShipment={addShipment} />;
     }
   };
 
@@ -53,7 +85,6 @@ export default function App() {
     { id: 'details', label: 'Shipment Details', icon: Box },
     { id: 'investigation', label: 'AI Investigation', icon: ShieldAlert },
     { id: 'timeline', label: 'Cargo Replay', icon: Map },
-    { id: 'analytics', label: 'Fleet Analytics', icon: BarChart2 },
   ];
 
   return (
@@ -115,9 +146,9 @@ export default function App() {
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-textMuted border border-white/10 px-1.5 py-0.5 rounded bg-black/50">ENTER</div>
               )}
             </div>
-            <div className="w-10 h-10 rounded-full border border-white/10 bg-panelHighlight flex items-center justify-center cursor-pointer hover:bg-white/5 transition-colors">
-              <Menu size={18} className="text-textMuted hover:text-white transition-colors" />
-            </div>
+            <button onClick={signOut} aria-label="Sign out" title="Sign out" className="w-10 h-10 rounded-full border border-white/10 bg-panelHighlight flex items-center justify-center hover:bg-white/5 transition-colors">
+              <LogOut size={18} className="text-textMuted" />
+            </button>
           </div>
         </header>
 

@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Box, MapPin, Navigation, Shield, Thermometer, Wifi, Mic2, Crosshair, Activity } from 'lucide-react';
+import { Box, Navigation, Thermometer, Wifi, Mic2, Crosshair, Activity } from 'lucide-react';
 import DigitalTwin from './DigitalTwin';
 
 export default function ShipmentDetails({ shipment }) {
@@ -8,9 +8,6 @@ export default function ShipmentDetails({ shipment }) {
   const [simAlert, setSimAlert] = useState(null);
 
   useEffect(() => {
-    setTelemetry(shipment.telemetry);
-    setSimAlert(null);
-    
     // Listen for simulator events
     const handleSim = (e) => {
       if (e.detail.type === 'vibration') setTelemetry(prev => ({ ...prev, vibration: 8.5 }));
@@ -20,7 +17,12 @@ export default function ShipmentDetails({ shipment }) {
     
     window.addEventListener('iot-anomaly', handleSim);
     return () => window.removeEventListener('iot-anomaly', handleSim);
-  }, [shipment]);
+  }, []);
+
+  const isHighRisk = shipment.status === 'Critical' || shipment.status === 'High Risk';
+  const isAnomalous = isHighRisk || telemetry.vibration > 5;
+  // Only call it an impact when the vibration reading supports that
+  const anomalyLabel = telemetry.vibration >= 4 ? `Impact detected (${telemetry.vibration}G)` : shipment.anomalyType;
 
   return (
     <motion.div 
@@ -43,8 +45,8 @@ export default function ShipmentDetails({ shipment }) {
           </p>
         </div>
         <div className="relative z-10 text-right">
-          <div className={`px-4 py-1.5 rounded-full text-xs font-bold border ${shipment.status === 'Critical' ? 'bg-danger/10 border-danger/20 text-danger' : 'bg-success/10 border-success/20 text-success'}`}>
-            Status: {shipment.status === 'Critical' ? 'Breach Detected' : 'Transit Normal'}
+          <div className={`px-4 py-1.5 rounded-full text-xs font-bold border ${isHighRisk ? 'bg-danger/10 border-danger/20 text-danger' : 'bg-warning/10 border-warning/20 text-warning'}`}>
+            Status: {shipment.status}
           </div>
           <p className="text-[10px] text-textMuted mt-2 uppercase tracking-widest">Last Sync: 2 mins ago</p>
         </div>
@@ -72,11 +74,11 @@ export default function ShipmentDetails({ shipment }) {
             </div>
           </div>
           <div className="flex-1 bg-black/20">
-            <DigitalTwin isAnomalous={shipment.status === 'Critical' || telemetry.vibration > 5} quadrant={shipment.anomalousQuadrant} vibration={telemetry.vibration} />
+            <DigitalTwin isAnomalous={isAnomalous} quadrant={shipment.anomalousQuadrant} label={anomalyLabel} />
           </div>
           
           {/* Anomaly Label Overlay */}
-          {(shipment.status === 'Critical' || telemetry.vibration > 5) && (
+          {isAnomalous && (
             <motion.div 
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -87,7 +89,7 @@ export default function ShipmentDetails({ shipment }) {
                 <span className="text-[10px] font-bold uppercase tracking-tighter">Spatial Anomaly</span>
               </div>
               <p className="text-xs font-bold">Quadrant {shipment.anomalousQuadrant} Alert</p>
-              <p className="text-[10px] text-textMuted mt-1">Impact energy: {telemetry.vibration}G detected</p>
+              <p className="text-[10px] text-textMuted mt-1">{anomalyLabel}</p>
             </motion.div>
           )}
         </div>
