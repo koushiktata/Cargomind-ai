@@ -12,7 +12,7 @@ Backend (Python 3.11+):
 cd cargomind-ai-main/backend
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python create_user.py yourname
+.venv/bin/python create_user.py yourname --role admin
 SECRET_KEY=$(openssl rand -hex 32) .venv/bin/uvicorn main:app --port 8000
 ```
 
@@ -25,6 +25,16 @@ npm run dev
 ```
 
 Tests: `pip install -r requirements-dev.txt && pytest` in `backend/`; `npm run lint` in `frontend/`.
+
+### Roles
+
+| Role | Can do |
+|---|---|
+| `admin` | Everything, including adding, changing and removing users (Users page) |
+| `inspector` | Read, register shipments, run seal inspections, use the AI chat |
+| `viewer` | Read only |
+
+Create the first admin with `create_user.py`. Accounts made before roles existed become viewers; run the same command with `--role admin` to promote one (the password stays as it was).
 
 ### Settings
 

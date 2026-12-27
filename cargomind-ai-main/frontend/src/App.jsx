@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Box, ShieldAlert, Activity, Search, LogOut, Fingerprint, Map } from 'lucide-react';
+import { Box, ShieldAlert, Activity, Search, LogOut, Fingerprint, Map, Users as UsersIcon } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 
 import Dashboard from './components/Dashboard';
@@ -8,6 +8,7 @@ import InvestigationCenter from './components/InvestigationCenter';
 import ReplayTimeline from './components/ReplayTimeline';
 import CargoCopilot from './components/CargoCopilot';
 import IoTSimulator from './components/IoTSimulator';
+import Users from './components/Users';
 import { MOCK_SHIPMENTS } from './shipmentData';
 import { aiService, signOut } from './services/api';
 
@@ -21,7 +22,10 @@ const fromRecord = (record) => ({
   isRecord: true,
 });
 
-export default function App() {
+export default function App({ user }) {
+  // Only hides controls; the backend refuses the request either way
+  const canEdit = user.role !== 'viewer';
+  const isAdmin = user.role === 'admin';
   const [activeTab, setActiveTab] = useState('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedShipment, setSelectedShipment] = useState(MOCK_SHIPMENTS[0]);
@@ -70,13 +74,14 @@ export default function App() {
   const renderContent = () => {
     const props = { shipment: selectedShipment, onSelectShipment: selectShipment };
     switch (activeTab) {
-      case 'dashboard': return <Dashboard key="dashboard" {...props} shipments={shipments} onAddShipment={addShipment} />;
+      case 'dashboard': return <Dashboard key="dashboard" {...props} shipments={shipments} onAddShipment={canEdit ? addShipment : null} />;
       case 'details': return selectedShipment.isRecord
         ? <p key="details" className="text-textMuted">No sensor data for {selectedShipment.id} yet. Use AI Investigation to inspect its seal.</p>
         : <ShipmentDetails key={selectedShipment.id} {...props} />;
-      case 'investigation': return <InvestigationCenter key="investigation" {...props} />;
+      case 'investigation': return <InvestigationCenter key="investigation" {...props} canEdit={canEdit} />;
+      case 'users': return <Users key="users" currentUser={user.username} />;
       case 'timeline': return <ReplayTimeline key="timeline" {...props} />;
-      default: return <Dashboard key="dashboard" {...props} shipments={shipments} onAddShipment={addShipment} />;
+      default: return <Dashboard key="dashboard" {...props} shipments={shipments} onAddShipment={canEdit ? addShipment : null} />;
     }
   };
 
@@ -85,6 +90,7 @@ export default function App() {
     { id: 'details', label: 'Shipment Details', icon: Box },
     { id: 'investigation', label: 'AI Investigation', icon: ShieldAlert },
     { id: 'timeline', label: 'Cargo Replay', icon: Map },
+    ...(isAdmin ? [{ id: 'users', label: 'Users', icon: UsersIcon }] : []),
   ];
 
   return (
@@ -146,6 +152,7 @@ export default function App() {
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-textMuted border border-white/10 px-1.5 py-0.5 rounded bg-black/50">ENTER</div>
               )}
             </div>
+            <span className="text-xs text-textMuted whitespace-nowrap">{user.username} · {user.role}</span>
             <button onClick={signOut} aria-label="Sign out" title="Sign out" className="w-10 h-10 rounded-full border border-white/10 bg-panelHighlight flex items-center justify-center hover:bg-white/5 transition-colors">
               <LogOut size={18} className="text-textMuted" />
             </button>
@@ -161,7 +168,7 @@ export default function App() {
       </main>
       
       {/* Global AI Copilot */}
-      <CargoCopilot />
+      {canEdit && <CargoCopilot />}
       
       {/* Hackathon Demo IoT Simulator */}
       <IoTSimulator />

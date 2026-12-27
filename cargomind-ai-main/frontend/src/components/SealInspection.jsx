@@ -25,7 +25,7 @@ function PhotoInput({ label, onChange }) {
   );
 }
 
-export default function SealInspection({ trackingNumber }) {
+export default function SealInspection({ trackingNumber, canEdit }) {
   const [original, setOriginal] = useState(null);
   const [current, setCurrent] = useState(null);
   const [result, setResult] = useState(null);
@@ -59,10 +59,14 @@ export default function SealInspection({ trackingNumber }) {
     <section className="glass-panel p-8 rounded-3xl space-y-6">
       <div>
         <h3 className="text-xl font-bold">Seal Inspection: {trackingNumber}</h3>
-        <p className="text-xs text-textMuted mt-1">Upload two photos of the same seal, taken from about the same angle and in similar light.</p>
+        <p className="text-xs text-textMuted mt-1">
+          {canEdit
+            ? 'Upload two photos of the same seal, taken from about the same angle and in similar light.'
+            : 'The latest saved inspection is shown below. Your role cannot run new ones.'}
+        </p>
       </div>
 
-      <form onSubmit={compare} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-4 items-end">
+      {canEdit && <form onSubmit={compare} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-4 items-end">
         <PhotoInput label="At origin" onChange={setOriginal} />
         <PhotoInput label="On arrival" onChange={setCurrent} />
         <button
@@ -72,7 +76,7 @@ export default function SealInspection({ trackingNumber }) {
         >
           {busy ? 'Comparing...' : 'Compare'}
         </button>
-      </form>
+      </form>}
 
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
 
