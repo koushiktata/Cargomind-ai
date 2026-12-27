@@ -20,7 +20,10 @@ async def compare_images(original_image: UploadFile = File(...), current_image: 
     curr_bytes = await current_image.read()
     
     # Process through our OpenCV + SSIM Engine
-    result = cv_engine.analyze_shipment_images(orig_bytes, curr_bytes)
+    try:
+        result = cv_engine.analyze_shipment_images(orig_bytes, curr_bytes)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     return CVComparisonResponse(**result)
 
 @router.get("/predict-anomaly/{tracking_number}", response_model=AnomalyPrediction)

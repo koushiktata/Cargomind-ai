@@ -1,4 +1,5 @@
 fastapi
+anthropic>=1.0
 uvicorn[standard]
 pydantic
 sqlalchemy[asyncio]
@@ -8,6 +9,7 @@ asyncpg
 psycopg2-binary
 python-multipart
 python-dotenv
+PyJWT
 gunicorn
 numpy
 scikit-learn

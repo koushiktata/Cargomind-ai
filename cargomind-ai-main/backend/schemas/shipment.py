@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional
 from datetime import datetime
 
@@ -9,7 +9,11 @@ class ShipmentBase(BaseModel):
     content_type: str
 
 class ShipmentCreate(ShipmentBase):
-    pass
+    # The tracking number is used in URLs, so keep it to safe characters
+    tracking_number: str = Field(pattern=r"^[A-Z0-9-]{3,30}$")
+    origin: str = Field(min_length=1, max_length=100)
+    destination: str = Field(min_length=1, max_length=100)
+    content_type: str = Field(min_length=1, max_length=100)
 
 class ShipmentResponse(ShipmentBase):
     id: int

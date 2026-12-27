@@ -4,13 +4,55 @@ CargoMind AI is an advanced "Behavioral Intelligence & Supply Chain Forensics Pl
 
 ---
 
+## Running it
+
+Backend (Python 3.11+):
+
+```bash
+cd cargomind-ai-main/backend
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python create_user.py yourname
+SECRET_KEY=$(openssl rand -hex 32) .venv/bin/uvicorn main:app --port 8000
+```
+
+Frontend (Node 22):
+
+```bash
+cd cargomind-ai-main/frontend
+npm ci
+npm run dev
+```
+
+Tests: `pip install -r requirements-dev.txt && pytest` in `backend/`; `npm run lint` in `frontend/`.
+
+### Settings
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `SECRET_KEY` | backend | Signs sign-in tokens. Required in production. |
+| `FRONTEND_URL` | backend | Comma-separated sites allowed to call the API. |
+| `DATABASE_URL` | backend | Defaults to a local SQLite file. |
+| `CARGOMIND_AGENT_ID`, `CARGOMIND_ENVIRONMENT_ID` | backend | AI agent; get them from `python setup_agent.py`. |
+| `VITE_API_URL` | frontend | Backend address ending in `/api/v1`. |
+
+## What is real and what is simulated
+
+**Works on real data:** sign-in, shipment registration, seal photo comparison, the forensic report download, the dashboard figures and chart, and the AI investigator (once set up).
+
+**Simulated, with fixed sample data:** the three sample shipments, the IoT simulator, cargo replay, and the `/ai/predict-anomaly`, `/ai/trust-score`, `/ai/investigation` and `/ai/analyze-audio` endpoints. There is no blockchain: reports carry a SHA-256 fingerprint.
+
+The descriptions below include the original concept, not only what is built.
+
+---
+
 ## 🛠 The Technology Stack
 
 ### 1. Frontend (The Command Center)
 *   **Framework:** React 18 built with Vite for blazing-fast Hot Module Replacement (HMR).
 *   **Styling:** Tailwind CSS v4 for utility-first styling and custom "Glassmorphism" enterprise aesthetics.
 *   **Animations:** Framer Motion (`framer-motion`) for cinematic, smooth layout transitions and data reveals.
-*   **Data Visualization:** Recharts (`recharts`) for rendering the Fleet Trust Index, Radial Health Meters, and the Chemical Spectrometer.
+*   **Data Visualization:** Recharts (`recharts`) for the dashboard chart and health meters.
 *   **3D Rendering:** Three.js (`three`), React Three Fiber (`@react-three/fiber`), and Drei (`@react-three/drei`) for the WebGL 3D Digital Twin.
 
 ### 2. Backend (The Nervous System)
@@ -44,13 +86,11 @@ CargoMind AI is an advanced "Behavioral Intelligence & Supply Chain Forensics Pl
 *   Manages the Global Search Bar logic to route users directly to the Investigation tab if a high-risk shipment is searched.
 
 **`src/components/` (The UI Modules):**
-*   `Dashboard.jsx`: The main landing page. Displays the overarching Fleet Trust metrics, the main LineChart, and embeds the `PredictiveRouting.jsx` map.
-*   `PredictiveRouting.jsx`: Uses SVG mapping and Framer Motion to draw a predictive Graph Neural Network (GNN) threat route.
+*   `Dashboard.jsx`: The main landing page. Shows counts and a 14-day chart computed from saved shipments and inspections.
 *   `ShipmentDetails.jsx`: The detailed telemetry view. Houses the animated IoT sensor grids (Vibration, Temperature), the Acoustic Waveform visualization, and imports the 3D container.
 *   `DigitalTwin.jsx`: The Three.js canvas. It renders a 3D box, applies metallic textures, and renders a glowing, distorted red mesh sphere at the exact coordinate of an IoT vibration strike.
 *   `InvestigationCenter.jsx`: Displays the text-based AI Reasoning report. Visually renders the Cryptographic SHA-256 Blockchain Hash verifying the report's immutability.
 *   `ReplayTimeline.jsx`: A cinematic, chronological playback tool. Uses `setInterval` to draw a Recharts Area graph in real-time, flipping colors from blue to red when an anomaly timeline event is hit.
-*   `Analytics.jsx`: The "Deep Tech" roadmap page. Renders the *Atmospheric Isotope Spectrometer* (Chemical Sniffing Radar Chart) and the *Quantum Manifest Entanglement* (QKD) status panel.
 *   `CargoCopilot.jsx`: The floating LLM Chatbot. Parses user text for keywords and returns sophisticated, RAG-simulated forensic analysis.
 *   `IoTSimulator.jsx`: The "God Mode" hackathon tool. Dispatches global Javascript `CustomEvent` signals (`window.dispatchEvent`) to artificially inject vibration or lock breaches into the frontend UI without needing a real hardware sensor.
 

@@ -5,14 +5,14 @@ export const MOCK_SHIPMENTS = [
     category: 'High-Value',
     origin: 'Shenzhen, CN',
     destination: 'Los Angeles, US',
-    trustScore: 96.4,
+    trustScore: 42.5,
     status: 'High Risk',
     anomalyType: 'Physical Tampering',
     reasoning: 'Seal texture mismatch and vibration anomaly detected at port entry.',
     blockchainHash: '0x9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
     telemetry: {
       temperature: 22.5,
-      vibration: 8.5,
+      vibration: 4.2,
       light: 0.1,
       connectivity: 98
     },

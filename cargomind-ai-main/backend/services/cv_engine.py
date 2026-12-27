@@ -7,8 +7,40 @@ class CVEngine:
     @staticmethod
     def _decode_image(image_bytes: bytes) -> np.ndarray:
         nparr = np.frombuffer(image_bytes, np.uint8)
-        img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+        img = cv2.imdecode(nparr, cv2.IMREAD_COLOR) if nparr.size else None
+        if img is None:
+            raise ValueError("Could not read one of the photos. Use a JPG or PNG image.")
         return img
+
+    @staticmethod
+    def _align(reference: np.ndarray, image: np.ndarray):
+        """
+        Warps image onto reference so a shifted or tilted camera is not read as tampering.
+        Returns the warped image and a mask of the pixels it covers.
+        """
+        full = np.full(reference.shape[:2], 255, np.uint8)
+        orb = cv2.ORB_create(2000)
+        kp_ref, des_ref = orb.detectAndCompute(cv2.cvtColor(reference, cv2.COLOR_BGR2GRAY), None)
+        kp_img, des_img = orb.detectAndCompute(cv2.cvtColor(image, cv2.COLOR_BGR2GRAY), None)
+        if des_ref is None or des_img is None:
+            return image, full
+
+        matches = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True).match(des_img, des_ref)
+        if len(matches) < 15:
+            return image, full
+
+        src = np.float32([kp_img[m.queryIdx].pt for m in matches])
+        dst = np.float32([kp_ref[m.trainIdx].pt for m in matches])
+        matrix, inliers = cv2.estimateAffinePartial2D(src, dst, ransacReprojThreshold=3)
+        # Too few consistent points means the photos are not of the same scene
+        if matrix is None or inliers.sum() < 15:
+            return image, full
+
+        size = (reference.shape[1], reference.shape[0])
+        warped = cv2.warpAffine(image, matrix, size)
+        mask = cv2.warpAffine(full, matrix, size, flags=cv2.INTER_NEAREST)
+        # Ignore the blended pixels along the warped edge
+        return warped, cv2.erode(mask, np.ones((7, 7), np.uint8))
 
     @staticmethod
     def _encode_image(image: np.ndarray) -> str:
@@ -26,6 +58,7 @@ class CVEngine:
         target_size = (600, 400)
         original_resized = cv2.resize(original_img, target_size)
         current_resized = cv2.resize(current_img, target_size)
+        current_resized, covered = self._align(original_resized, current_resized)
 
         # Convert to grayscale
         gray_original = cv2.cvtColor(original_resized, cv2.COLOR_BGR2GRAY)
@@ -34,7 +67,9 @@ class CVEngine:
         # Compute SSIM
         # Setting full=True returns the diff image
         score, diff = ssim(gray_original, gray_current, full=True)
-        diff = (diff * 255).astype("uint8")
+        score = float(diff[covered > 0].mean())
+        diff[covered == 0] = 1.0  # outside the second photo: nothing to compare
+        diff = (np.clip(diff, 0, 1) * 255).astype("uint8")
 
         # Calculate Tampering Percentage
         similarity_percentage = score * 100
@@ -66,6 +101,9 @@ class CVEngine:
             risk_level = "HIGH"
         elif tampering_percentage > 5:
             explanation = "Moderate variations detected. Could be due to slight shift during transit, but warrants visual inspection."
+            risk_level = "MEDIUM"
+        elif tampering_detected:
+            explanation = "Small localized change detected. Check the boxed area in person."
             risk_level = "MEDIUM"
         else:
             explanation = "Shipment visually matches origin baseline perfectly. No tampering detected."
