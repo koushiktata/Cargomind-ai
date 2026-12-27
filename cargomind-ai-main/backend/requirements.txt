@@ -1,5 +1,5 @@
 fastapi
-anthropic>=1.0
+anthropic>=2.25
 uvicorn[standard]
 pydantic
 sqlalchemy[asyncio]

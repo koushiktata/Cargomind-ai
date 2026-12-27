@@ -9,6 +9,12 @@ const RISK_STYLES = {
 
 const UNREACHABLE = 'Cannot reach the backend. Check that it is running.';
 
+const VERDICTS = {
+  no_change: 'No change seen',
+  possible_tampering: 'Possible tampering',
+  cannot_tell: 'Cannot tell from these photos',
+};
+
 const messageFor = (error) => (error instanceof TypeError ? UNREACHABLE : error.message);
 
 function PhotoInput({ label, onChange }) {
@@ -31,6 +37,7 @@ export default function SealInspection({ trackingNumber, canEdit }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [aiReview, setAiReview] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -47,7 +54,7 @@ export default function SealInspection({ trackingNumber, canEdit }) {
     setError('');
     setResult(null);
     try {
-      setResult(await aiService.createSealInspection(trackingNumber, original, current));
+      setResult(await aiService.createSealInspection(trackingNumber, original, current, aiReview));
     } catch (err) {
       setError(messageFor(err));
     } finally {
@@ -76,6 +83,10 @@ export default function SealInspection({ trackingNumber, canEdit }) {
         >
           {busy ? 'Comparing...' : 'Compare'}
         </button>
+        <label className="md:col-span-3 flex items-center gap-2 text-xs text-textMuted">
+          <input type="checkbox" checked={aiReview} onChange={(e) => setAiReview(e.target.checked)} />
+          Also get an AI review (sends both photos to Anthropic and costs money)
+        </label>
       </form>}
 
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
@@ -95,6 +106,18 @@ export default function SealInspection({ trackingNumber, canEdit }) {
             <p className="text-sm text-textMuted leading-relaxed">{result.ai_explanation}</p>
             <p className="text-[10px] text-textMuted">Saved {new Date(/(Z|[+-]\d\d:\d\d)$/.test(result.created_at) ? result.created_at : `${result.created_at}Z`).toLocaleString()}</p>
             <p className="font-mono text-[10px] text-primary break-all">SHA-256: {result.report_hash}</p>
+            {result.ai_review_error && <p role="alert" className="text-sm text-warning">No AI review: {result.ai_review_error}</p>}
+            {result.ai_review && (
+              <div className="pt-4 border-t border-white/5 space-y-2">
+                <h4 className="text-xs font-bold uppercase tracking-widest text-textMuted">AI review (may be wrong, check in person)</h4>
+                <p className="font-bold">{VERDICTS[result.ai_review.verdict]}</p>
+                <p className="text-sm text-textMuted">{result.ai_review.summary}</p>
+                <ul className="list-disc pl-5 text-sm text-textMuted">
+                  {result.ai_review.differences.map((d, i) => <li key={i}>{d}</li>)}
+                </ul>
+                <p className="text-[10px] text-textMuted">Model: {result.ai_review.model}</p>
+              </div>
+            )}
           </div>
         </div>
       )}

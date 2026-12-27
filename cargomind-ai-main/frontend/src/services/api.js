@@ -114,10 +114,11 @@ export const aiService = {
     return res.json();
   },
 
-  createSealInspection: async (trackingNumber, originalFile, currentFile) => {
+  createSealInspection: async (trackingNumber, originalFile, currentFile, aiReview) => {
     const formData = new FormData();
     formData.append("original_image", originalFile);
     formData.append("current_image", currentFile);
+    formData.append("ai_review", aiReview);
 
     const res = await authFetch(`/inspections/${trackingNumber}`, {
       method: 'POST',

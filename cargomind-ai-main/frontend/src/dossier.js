@@ -2,6 +2,13 @@
 const escape = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+const reviewSection = (review) => {
+  if (!review) return '';
+  return `<h3>AI review (${escape(review.model)}, may be wrong)</h3>
+    <p><strong>${escape(review.verdict.replaceAll('_', ' '))}</strong>: ${escape(review.summary)}</p>
+    <ul>${review.differences.map((d) => `<li>${escape(d)}</li>`).join('')}</ul>`;
+};
+
 const inspectionSection = (inspection, unavailable) => {
   if (unavailable) return '<p>The saved inspection could not be loaded, so it is not included.</p>';
   if (!inspection) return '<p>No seal inspection has been run for this shipment.</p>';
@@ -9,7 +16,8 @@ const inspectionSection = (inspection, unavailable) => {
     <p><strong>${escape(inspection.risk_level)} risk</strong>, ${escape(inspection.similarity_score)}% similarity</p>
     <p>${escape(inspection.ai_explanation)}</p>
     <img alt="Arrival photo with changed areas boxed" src="data:image/jpeg;base64,${escape(inspection.highlighted_image_base64)}">
-    <p class="small">Inspection saved (UTC): ${escape(inspection.created_at)}<br>SHA-256: ${escape(inspection.report_hash)}</p>`;
+    <p class="small">Inspection saved (UTC): ${escape(inspection.created_at)}<br>SHA-256: ${escape(inspection.report_hash)}</p>
+    ${reviewSection(inspection.ai_review)}`;
 };
 
 const sampleSection = (shipment) => {

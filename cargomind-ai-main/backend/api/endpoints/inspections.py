@@ -1,14 +1,16 @@
 import hashlib
 import json
 
-from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
+from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
 from core.database import get_db
 from models.inspection import SealInspection
-from schemas.inspection import SealInspectionResponse
+from models.seal_review import SealReview
+from schemas.inspection import SealInspectionResponse, SealReviewResponse
+from services import seal_review
 from services.cv_engine import cv_engine
 
 router = APIRouter()
@@ -26,6 +28,7 @@ async def create_inspection(
     tracking_number: str,
     original_image: UploadFile = File(...),
     current_image: UploadFile = File(...),
+    ai_review: bool = Form(False),
     db: AsyncSession = Depends(get_db),
 ):
     original = await _read_image(original_image)
@@ -52,7 +55,20 @@ async def create_inspection(
     db.add(inspection)
     await db.commit()
     await db.refresh(inspection)
-    return inspection
+    response = SealInspectionResponse.model_validate(inspection)
+    if not ai_review:
+        return response
+
+    # The measured result is already saved, so a failed review loses nothing
+    try:
+        review = SealReview(inspection_id=inspection.id, **await seal_review.review(original, current))
+    except seal_review.ReviewUnavailable as e:
+        response.ai_review_error = str(e)
+        return response
+    db.add(review)
+    await db.commit()
+    response.ai_review = SealReviewResponse.model_validate(review)
+    return response
 
 @router.get("/{tracking_number}", response_model=SealInspectionResponse)
 async def get_latest_inspection(tracking_number: str, db: AsyncSession = Depends(get_db)):
@@ -65,4 +81,8 @@ async def get_latest_inspection(tracking_number: str, db: AsyncSession = Depends
     inspection = result.scalars().first()
     if not inspection:
         raise HTTPException(status_code=404, detail="No inspection yet")
-    return inspection
+    response = SealInspectionResponse.model_validate(inspection)
+    review = (await db.execute(select(SealReview).where(SealReview.inspection_id == inspection.id))).scalars().first()
+    if review:
+        response.ai_review = SealReviewResponse.model_validate(review)
+    return response

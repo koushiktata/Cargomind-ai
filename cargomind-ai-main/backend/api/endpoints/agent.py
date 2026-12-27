@@ -37,7 +37,7 @@ async def chat(request: ChatRequest, user: User = Depends(require_user)):
         raise HTTPException(status_code=503, detail=str(e))
     except asyncio.TimeoutError:
         raise HTTPException(status_code=504, detail="The agent took too long. Try again.")
-    except (anthropic.AuthenticationError, TypeError) as e:
+    except (anthropic.AuthenticationError, anthropic.CredentialsError, TypeError) as e:
         # The SDK raises TypeError when it finds no credentials at all
         logger.warning("Agent credentials problem: %s", e)
         raise HTTPException(status_code=503, detail="The backend has no valid Claude API credentials.")

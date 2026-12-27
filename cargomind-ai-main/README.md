@@ -26,6 +26,17 @@ npm run dev
 
 Tests: `pip install -r requirements-dev.txt && pytest` in `backend/`; `npm run lint` in `frontend/`.
 
+### Generative AI
+
+Both features use Claude and need API credentials on the backend (`ant auth login`, or `ANTHROPIC_API_KEY` on a server). Both send data to Anthropic and are billed per use.
+
+| Feature | What it does | Extra setup |
+|---|---|---|
+| AI photo review | Tick the box when inspecting a seal: Claude compares both photos and describes what changed | None |
+| AI investigator (chat) | Answers questions from saved shipments, inspections and reviews | `python setup_agent.py` |
+
+The measured similarity and risk level are unchanged by the AI review, and the dashboard counts only those.
+
 ### Roles
 
 | Role | Can do |
@@ -48,7 +59,7 @@ Create the first admin with `create_user.py`. Accounts made before roles existed
 
 ## What is real and what is simulated
 
-**Works on real data:** sign-in, shipment registration, seal photo comparison, the forensic report download, the dashboard figures and chart, and the AI investigator (once set up).
+**Works on real data:** sign-in, shipment registration, seal photo comparison, the forensic report download, the dashboard figures and chart, the AI investigator (once set up), and the optional AI photo review (needs Claude API credentials).
 
 **Simulated, with fixed sample data:** the three sample shipments, the IoT simulator, cargo replay, and the `/ai/predict-anomaly`, `/ai/trust-score`, `/ai/investigation` and `/ai/analyze-audio` endpoints. There is no blockchain: reports carry a SHA-256 fingerprint.
 
