@@ -1,0 +1,9 @@
+# Optional: needed only for /api/v1/ai/verify-invoice, which returns 503 without these.
+# Large download (PyTorch, plus the BART model on first use).
+# Install with: pip install -r requirements-nlp.txt
+-r requirements.txt
+easyocr
+spacy
+transformers<5
+torch
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl

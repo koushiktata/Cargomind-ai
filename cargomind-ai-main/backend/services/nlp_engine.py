@@ -3,6 +3,9 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+class NLPUnavailableError(RuntimeError):
+    """The OCR/NLP models could not be loaded, so no analysis is possible."""
+
 class NLPEngine:
     def __init__(self):
         self.reader = None
@@ -33,14 +36,14 @@ class NLPEngine:
             self.is_initialized = True
             logger.info("NLP Models initialized successfully.")
         except Exception as e:
-            logger.warning(f"Could not load heavy NLP models fully, using fallback parsing. Error: {e}")
+            logger.warning(f"Could not load NLP models. Error: {e}")
 
     def analyze_invoice(self, image_bytes: bytes, baseline_quantity: int = 1200):
         self._init_models()
         
-        # Fallback if models are not installed yet
+        # Never report a result we did not actually compute
         if not self.is_initialized:
-            return self._fallback_analysis(baseline_quantity)
+            raise NLPUnavailableError("Invoice verification is unavailable: NLP models could not be loaded.")
 
         # 1. OCR Text Extraction
         results = self.reader.readtext(image_bytes, detail=0)
@@ -92,22 +95,6 @@ class NLPEngine:
                 "supplier_names": list(set(extracted_orgs)),
                 "monetary_values": list(set(extracted_money)),
                 "raw_text_preview": full_text[:150] + "..."
-            }
-        }
-
-    def _fallback_analysis(self, baseline_quantity: int):
-        """Mock fallback used only if heavy models are still installing."""
-        return {
-            "fraud_probability": 0.85,
-            "suspicious_fields": [
-                "Supplier Name Matches Blacklist",
-                f"Quantity (Expected: {baseline_quantity}, Found: 1400)"
-            ],
-            "extracted_data": {
-                "extracted_quantity": 1400,
-                "supplier_names": ["Global Electronics Ltd", "Shadow Inc"],
-                "monetary_values": ["$45,000", "$1,200"],
-                "raw_text_preview": "INVOICE #99812 - Shadow Inc - QTY 1400 - TOTAL $45,000..."
             }
         }
 

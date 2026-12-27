@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
 from schemas.ai import AnomalyPrediction, TrustScoreResponse, InvestigationReport, NLPInvoiceVerificationResponse, CVComparisonResponse, MLRiskRequest, MLRiskResponse, AcousticAnalysisResponse
 from services.cv_engine import cv_engine
-from services.nlp_engine import nlp_engine
+from services.nlp_engine import nlp_engine, NLPUnavailableError
 from services.ml_risk_engine import ml_risk_engine
 from services.ai_reasoning import ai_reasoning_engine
 import random # Mocking ML model outputs
@@ -88,7 +88,10 @@ async def verify_invoice(baseline_quantity: int = 1200, file: UploadFile = File(
         raise HTTPException(status_code=400, detail="Invalid file type. Must be an image.")
         
     image_bytes = await file.read()
-    result = nlp_engine.analyze_invoice(image_bytes, baseline_quantity)
+    try:
+        result = nlp_engine.analyze_invoice(image_bytes, baseline_quantity)
+    except NLPUnavailableError as e:
+        raise HTTPException(status_code=503, detail=str(e))
     return NLPInvoiceVerificationResponse(**result)
 
 @router.post("/evaluate-risk", response_model=MLRiskResponse)
