@@ -1,22 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Box, MapPin, Navigation, Shield, Thermometer, Wifi, Mic2, Crosshair } from 'lucide-react';
+import { Box, MapPin, Navigation, Shield, Thermometer, Wifi, Mic2, Crosshair, Activity } from 'lucide-react';
 import DigitalTwin from './DigitalTwin';
 
 export default function ShipmentDetails({ shipment }) {
   const [telemetry, setTelemetry] = useState(shipment.telemetry);
+  const [simAlert, setSimAlert] = useState(null);
 
   useEffect(() => {
     setTelemetry(shipment.telemetry);
+    setSimAlert(null);
     
     // Listen for simulator events
     const handleSim = (e) => {
       if (e.detail.type === 'vibration') setTelemetry(prev => ({ ...prev, vibration: 8.5 }));
-      if (e.detail.type === 'temp') setTelemetry(prev => ({ ...prev, temperature: 32.4 }));
+      if (e.detail.type === 'temperature') setTelemetry(prev => ({ ...prev, temperature: 32.4 }));
+      setSimAlert(e.detail);
     };
     
-    window.addEventListener('iot-simulator-event', handleSim);
-    return () => window.removeEventListener('iot-simulator-event', handleSim);
+    window.addEventListener('iot-anomaly', handleSim);
+    return () => window.removeEventListener('iot-anomaly', handleSim);
   }, [shipment]);
 
   return (
@@ -47,6 +50,13 @@ export default function ShipmentDetails({ shipment }) {
         </div>
       </div>
 
+      {simAlert && (
+        <div role="alert" className="glass-panel p-4 rounded-2xl border-warning/50 text-sm">
+          <span className="font-bold text-warning uppercase tracking-wider">Simulated event: </span>
+          {simAlert.message} ({simAlert.value})
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* 3D Digital Twin View */}
         <div className="lg:col-span-2 glass-panel rounded-3xl h-[500px] relative overflow-hidden flex flex-col">
@@ -62,7 +72,7 @@ export default function ShipmentDetails({ shipment }) {
             </div>
           </div>
           <div className="flex-1 bg-black/20">
-            <DigitalTwin isAnomalous={shipment.status === 'Critical' || telemetry.vibration > 5} quadrant={shipment.anomalousQuadrant} />
+            <DigitalTwin isAnomalous={shipment.status === 'Critical' || telemetry.vibration > 5} quadrant={shipment.anomalousQuadrant} vibration={telemetry.vibration} />
           </div>
           
           {/* Anomaly Label Overlay */}
@@ -77,7 +87,7 @@ export default function ShipmentDetails({ shipment }) {
                 <span className="text-[10px] font-bold uppercase tracking-tighter">Spatial Anomaly</span>
               </div>
               <p className="text-xs font-bold">Quadrant {shipment.anomalousQuadrant} Alert</p>
-              <p className="text-[10px] text-textMuted mt-1">Impact energy: 4.2G detected</p>
+              <p className="text-[10px] text-textMuted mt-1">Impact energy: {telemetry.vibration}G detected</p>
             </motion.div>
           )}
         </div>

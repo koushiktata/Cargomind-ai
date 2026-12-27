@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Box, Html, MeshDistortMaterial, Environment } from '@react-three/drei';
 
-function ShippingContainer({ isAnomalous }) {
+function ShippingContainer({ isAnomalous, vibration }) {
   const meshRef = useRef();
   
   // Slowly rotate the container to show off the 3D aspect
@@ -41,7 +41,7 @@ function ShippingContainer({ isAnomalous }) {
           <MeshDistortMaterial color="#EF4444" emissive="#EF4444" emissiveIntensity={2} distort={0.5} speed={5} />
           <Html position={[0, 0.5, 0]} center>
             <div className="bg-danger/20 backdrop-blur-md border border-danger text-white px-2 py-1 rounded text-[10px] font-mono whitespace-nowrap pulse-border">
-              IMPACT DETECTED (4.2G)
+              IMPACT DETECTED ({vibration}G)
             </div>
           </Html>
         </mesh>
@@ -50,7 +50,7 @@ function ShippingContainer({ isAnomalous }) {
   );
 }
 
-export default function DigitalTwin({ isAnomalous = true }) {
+export default function DigitalTwin({ isAnomalous = true, vibration }) {
   return (
     <div className="w-full h-64 relative rounded-xl overflow-hidden bg-gradient-to-b from-transparent to-white/5 border border-white/5">
       <div className="absolute top-4 left-4 z-10">
@@ -63,7 +63,7 @@ export default function DigitalTwin({ isAnomalous = true }) {
         <directionalLight position={[10, 10, 5]} intensity={1} />
         <directionalLight position={[-10, -10, -5]} intensity={0.5} />
         <Environment preset="city" />
-        <ShippingContainer isAnomalous={isAnomalous} />
+        <ShippingContainer isAnomalous={isAnomalous} vibration={vibration} />
         <OrbitControls enableZoom={false} autoRotate={false} />
       </Canvas>
       
