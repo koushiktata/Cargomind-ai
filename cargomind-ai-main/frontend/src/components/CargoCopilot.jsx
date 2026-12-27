@@ -49,7 +49,7 @@ export default function CargoCopilot() {
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(true)}
-        className={`fixed bottom-8 right-8 w-14 h-14 bg-gradient-to-br from-primary to-purple-600 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(59,130,246,0.4)] z-50 ${isOpen ? 'hidden' : ''}`}
+        className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-primary to-purple-600 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(59,130,246,0.4)] z-50 ${isOpen ? 'hidden' : ''}`}
       >
         <Sparkles className="text-white" size={24} />
       </motion.button>
@@ -61,7 +61,7 @@ export default function CargoCopilot() {
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 50, scale: 0.9 }}
-            className="fixed bottom-8 right-8 w-96 h-[500px] glass-panel-highlight border border-primary/30 rounded-2xl flex flex-col z-50 overflow-hidden shadow-2xl"
+            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-[calc(100vw-2rem)] max-w-96 h-[min(500px,calc(100dvh-2rem))] glass-panel-highlight border border-primary/30 rounded-2xl flex flex-col z-50 overflow-hidden shadow-2xl"
           >
             {/* Header */}
             <div className="bg-primary/20 backdrop-blur-md p-4 border-b border-primary/20 flex justify-between items-center">

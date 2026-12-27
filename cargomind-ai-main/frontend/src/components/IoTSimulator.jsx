@@ -16,10 +16,10 @@ export default function IoTSimulator() {
     <>
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-8 left-8 bg-black/80 border border-warning/50 text-warning px-4 py-2 rounded-full font-mono text-xs flex items-center gap-2 hover:bg-warning/20 transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] z-50"
+        className="fixed bottom-4 left-3 lg:bottom-8 lg:left-8 bg-black/80 border border-warning/50 text-warning p-3 lg:px-4 lg:py-2 rounded-full font-mono text-xs flex items-center gap-2 hover:bg-warning/20 transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] z-50"
       >
         <Settings2 size={14} />
-        {isOpen ? "CLOSE IOT SIMULATOR" : "JUDGE DEMO: IOT SIMULATOR"}
+        <span className="sr-only lg:not-sr-only">{isOpen ? "CLOSE IOT SIMULATOR" : "JUDGE DEMO: IOT SIMULATOR"}</span>
       </button>
 
       <AnimatePresence>
@@ -28,7 +28,7 @@ export default function IoTSimulator() {
             initial={{ opacity: 0, y: 20, x: -20 }}
             animate={{ opacity: 1, y: 0, x: 0 }}
             exit={{ opacity: 0, y: 20, x: -20 }}
-            className="fixed bottom-20 left-8 w-80 glass-panel-highlight border border-warning/50 rounded-2xl p-4 z-50 shadow-2xl"
+            className="fixed bottom-20 left-3 lg:left-8 w-80 max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto glass-panel-highlight border border-warning/50 rounded-2xl p-4 z-50 shadow-2xl"
           >
             <div className="flex items-center gap-2 mb-4 border-b border-white/10 pb-2">
               <Zap className="text-warning animate-pulse" size={18} />

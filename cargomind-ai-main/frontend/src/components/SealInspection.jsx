@@ -63,7 +63,7 @@ export default function SealInspection({ trackingNumber, canEdit }) {
   };
 
   return (
-    <section className="glass-panel p-8 rounded-3xl space-y-6">
+    <section className="glass-panel p-4 sm:p-8 rounded-3xl space-y-6">
       <div>
         <h3 className="text-xl font-bold">Seal Inspection: {trackingNumber}</h3>
         <p className="text-xs text-textMuted mt-1">
@@ -73,7 +73,7 @@ export default function SealInspection({ trackingNumber, canEdit }) {
         </p>
       </div>
 
-      {canEdit && <form onSubmit={compare} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-4 items-end">
+      {canEdit && <form onSubmit={compare} className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_auto] gap-4 items-end">
         <PhotoInput label="At origin" onChange={setOriginal} />
         <PhotoInput label="On arrival" onChange={setCurrent} />
         <button
@@ -83,7 +83,7 @@ export default function SealInspection({ trackingNumber, canEdit }) {
         >
           {busy ? 'Comparing...' : 'Compare'}
         </button>
-        <label className="md:col-span-3 flex items-center gap-2 text-xs text-textMuted">
+        <label className="lg:col-span-3 flex items-center gap-2 text-xs text-textMuted">
           <input type="checkbox" checked={aiReview} onChange={(e) => setAiReview(e.target.checked)} />
           Also get an AI review (sends both photos to Anthropic and costs money)
         </label>
@@ -92,7 +92,7 @@ export default function SealInspection({ trackingNumber, canEdit }) {
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
 
       {result && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-white/5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-6 border-t border-white/5">
           <img
             src={`data:image/jpeg;base64,${result.highlighted_image_base64}`}
             alt="Arrival photo with changed areas boxed in red"

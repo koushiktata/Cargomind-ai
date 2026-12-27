@@ -20,12 +20,12 @@ export default function InvestigationCenter({ shipment, canEdit }) {
       exit={{ opacity: 0, scale: 1.02 }}
       className="max-w-5xl mx-auto space-y-8 pb-12"
     >
-      <div className="flex items-center justify-between mb-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
         <div className="flex items-center gap-3 text-danger">
-          <div className="w-10 h-10 rounded-xl bg-danger/10 flex items-center justify-center animate-pulse">
+          <div className="w-10 h-10 shrink-0 rounded-xl bg-danger/10 flex items-center justify-center animate-pulse">
             <ShieldAlert size={24} />
           </div>
-          <h2 className="text-3xl font-bold italic tracking-tight">AI Investigation Report #{shipment.id.replace(/^SHP-/, '')}</h2>
+          <h2 className="text-xl sm:text-3xl font-bold italic tracking-tight">AI Investigation Report #{shipment.id.replace(/^SHP-/, '')}</h2>
         </div>
         {!shipment.isRecord && (
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-success/10 border border-success/20 text-success text-[10px] font-bold tracking-widest uppercase">
@@ -40,7 +40,7 @@ export default function InvestigationCenter({ shipment, canEdit }) {
         <>
           <p className="text-[10px] text-textMuted uppercase font-bold tracking-widest">Sample findings (demo data)</p>
 
-          <div className="glass-panel p-8 rounded-3xl border-danger/20 relative overflow-hidden">
+          <div className="glass-panel p-4 sm:p-8 rounded-3xl border-danger/20 relative overflow-hidden">
             {/* Futuristic Terminal Scanlines */}
             <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%]"></div>
         
@@ -68,7 +68,7 @@ export default function InvestigationCenter({ shipment, canEdit }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 xl:gap-8">
             {shipment.forensicFindings.map((finding, i) => (
               <motion.div 
                 key={i}

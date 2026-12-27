@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, Suspense } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Html, MeshDistortMaterial, Environment } from '@react-three/drei';
 
@@ -52,17 +52,16 @@ function ShippingContainer({ isAnomalous, label }) {
 
 export default function DigitalTwin({ isAnomalous = true, label }) {
   return (
-    <div className="w-full h-64 relative rounded-xl overflow-hidden bg-gradient-to-b from-transparent to-white/5 border border-white/5">
-      <div className="absolute top-4 left-4 z-10">
-        <h4 className="text-sm font-bold text-white tracking-wider uppercase">3D Digital Twin</h4>
-        <p className="text-xs text-textMuted">Live Spatial Telemetry</p>
-      </div>
+    <div className="w-full h-full relative rounded-xl overflow-hidden bg-gradient-to-b from-transparent to-white/5 border border-white/5">
       
       <Canvas camera={{ position: [3, 2, 5], fov: 45 }}>
         <ambientLight intensity={0.5} />
         <directionalLight position={[10, 10, 5]} intensity={1} />
         <directionalLight position={[-10, -10, -5]} intensity={0.5} />
-        <Environment preset="city" />
+        {/* Its own boundary: otherwise loading the lighting hides the whole page and drops the 3D context */}
+        <Suspense fallback={null}>
+          <Environment preset="city" />
+        </Suspense>
         <ShippingContainer isAnomalous={isAnomalous} label={label} />
         <OrbitControls enableZoom={false} autoRotate={false} />
       </Canvas>

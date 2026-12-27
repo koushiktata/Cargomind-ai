@@ -24,7 +24,7 @@ export default function Login({ onSignIn }) {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-background text-textMain p-6">
+    <main className="min-h-dvh flex items-center justify-center bg-background text-textMain p-6">
       <form onSubmit={submit} className="glass-panel w-full max-w-sm p-8 rounded-3xl space-y-4">
         <div className="flex items-center gap-3 mb-2">
           <Fingerprint className="text-primary" />

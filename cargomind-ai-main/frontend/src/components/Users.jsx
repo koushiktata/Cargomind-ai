@@ -55,8 +55,8 @@ export default function Users({ currentUser }) {
 
       <ul className="glass-panel rounded-2xl divide-y divide-white/5">
         {users.map((user) => (
-          <li key={user.username} className="flex items-center gap-3 p-4">
-            <span className="flex-1 text-sm font-bold">{user.username}</span>
+          <li key={user.username} className="flex flex-wrap items-center gap-3 p-4">
+            <span className="flex-1 min-w-32 break-all text-sm font-bold">{user.username}</span>
             {user.username === currentUser ? (
               <span className="text-xs text-textMuted">{user.role} (you)</span>
             ) : (

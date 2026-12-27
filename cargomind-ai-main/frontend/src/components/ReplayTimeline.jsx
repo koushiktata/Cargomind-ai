@@ -44,10 +44,10 @@ export default function ReplayTimeline() {
     <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }} className="space-y-6">
       
       {/* Header & Controls */}
-      <div className="glass-panel p-6 rounded-2xl flex justify-between items-center relative overflow-hidden">
+      <div className="glass-panel p-4 sm:p-6 rounded-2xl flex flex-wrap gap-4 justify-between items-center relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none"></div>
         <div>
-          <h2 className="text-2xl font-bold text-white flex items-center gap-3">
+          <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-3">
             <Map className="text-primary"/> Cargo Replay: SHP-8924
           </h2>
           <p className="text-textMuted mt-1">Live Forensics Playback</p>
@@ -64,10 +64,10 @@ export default function ReplayTimeline() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 xl:gap-6">
         
         {/* Cinematic Trust Score Chart */}
-        <div className="lg:col-span-2 glass-panel p-6 rounded-2xl relative overflow-hidden border border-white/5">
+        <div className="xl:col-span-2 glass-panel p-4 sm:p-6 rounded-2xl relative overflow-hidden border border-white/5">
           {currentEvent?.isAnomaly && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.15 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-danger pointer-events-none pulse-border"></motion.div>
           )}
@@ -108,7 +108,7 @@ export default function ReplayTimeline() {
                 initial={{ y: 20, opacity: 0 }} 
                 animate={{ y: 0, opacity: 1 }} 
                 exit={{ y: 20, opacity: 0 }}
-                className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-danger/20 backdrop-blur-xl border border-danger/50 p-4 rounded-xl flex items-center gap-4 shadow-[0_0_30px_rgba(239,68,68,0.3)]"
+                className="absolute bottom-6 left-1/2 -translate-x-1/2 w-max max-w-[90%] bg-danger/20 backdrop-blur-xl border border-danger/50 p-4 rounded-xl flex items-center gap-4 shadow-[0_0_30px_rgba(239,68,68,0.3)]"
               >
                 <AlertTriangle className="text-danger" size={24} />
                 <div>
