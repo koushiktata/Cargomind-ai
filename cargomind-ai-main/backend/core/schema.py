@@ -1,7 +1,8 @@
 from sqlalchemy import inspect, text
 
 from core.database import Base, engine
-from models.user import User  # noqa: F401  (registers the table)
+from models.seal_review import SealReview  # noqa: F401  (registers the table)
+from models.user import User  # noqa: F401
 
 
 def _add_role_column(conn):

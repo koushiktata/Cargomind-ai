@@ -6,6 +6,7 @@ from sqlalchemy.future import select
 
 from core.database import AsyncSessionLocal
 from models.inspection import SealInspection
+from models.seal_review import SealReview
 from models.shipment import Shipment
 
 
@@ -42,8 +43,15 @@ async def get_seal_inspections(tracking_number: str) -> str:
             .order_by(SealInspection.id.desc())
             .limit(5)
         )).scalars().all()
+        reviews = {
+            v.inspection_id: {"verdict": v.verdict, "summary": v.summary, "differences": v.differences}
+            for v in (await db.execute(
+                select(SealReview).where(SealReview.inspection_id.in_([r.id for r in rows]))
+            )).scalars()
+        }
     return json.dumps([
         {
+            "ai_photo_review": reviews.get(r.id),
             "risk_level": r.risk_level,
             "similarity_percent": r.similarity_score,
             "changed_regions_found": r.tampering_detected,
